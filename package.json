@@ -1,0 +1,40 @@
+{
+  "name": "limbus-shard-calculator",
+  "version": "0.1.0",
+  "description": "Shard chest calculator for Limbus Company, with more calculators planned.",
+  "main": "main.js",
+  "author": "you",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.yourname.limbus-shard-calculator",
+    "productName": "Limbus Shard Calculator",
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "renderer.js",
+      "styles.css",
+      "assets/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "portable"
+      ]
+    }
+  },
+  "allowScripts": {
+    "electron@31.0.0": true
+  }
+}

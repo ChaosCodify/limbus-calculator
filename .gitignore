@@ -1,0 +1,34 @@
+# --- gh-sync generated ---
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+out/
+release/
+win-unpacked/
+*.exe
+*.dll
+*.pdb
+*.zip
+
+# Electron
+electron-builder.yml.tmp
+
+# Logs & temp
+*.log
+logs/
+tmp/
+temp/
+
+# Env / secrets
+.env
+.env.*
+
+# Editor / OS
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

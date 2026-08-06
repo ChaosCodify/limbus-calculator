@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Limbus Company Toolkit</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' file: data: https://fonts.googleapis.com https://fonts.gstatic.com;" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body data-accent="crimson">
+
+<div id="bg-layer"></div>
+<div id="bg-scrim"></div>
+
+<div id="app">
+  <div id="titlebar-drag"></div>
+  <aside id="sidebar">
+    <p class="brand">Limbus Company</p>
+    <p class="brand-sub">Sinner's Toolkit</p>
+
+    <nav>
+      <div class="nav-item active" data-page="shard">Shard Chest Calculator</div>
+      <div class="nav-item" data-page="md">Mirror Dungeon Planner</div>
+      <div class="nav-item" data-page="thread">Uptie &amp; Thread Planner</div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="bp-status">
+        <label for="bp-select">Battle Pass</label>
+        <select id="bp-select">
+          <option value="none">None / Free</option>
+          <option value="premium" selected>Limbus Pass (Premium)</option>
+        </select>
+        <p class="field-hint" style="margin-top:4px;font-size:10px;">Assumes pass is past max level (farming crates per level)</p>
+      </div>
+      <button class="settings-btn" id="open-settings">&#9881; Theme &amp; Settings</button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <!-- ==================== PAGE 1: SHARD CALCULATOR ==================== -->
+    <div class="page active" data-page="shard">
+      <p class="page-eyebrow">Egoshard Dispenser</p>
+      <h1 class="page-title">Shard Chest Calculator</h1>
+      <p class="page-desc">
+        Egoshard crates give 1–3 shards each (avg 2). Enter what you have and what you need &mdash;
+        or flip to reverse mode to see what a stack of crates will yield.
+      </p>
+
+      <div class="direction-toggle">
+        <button class="dir-btn active" data-dir="chests-needed">Chests needed &rarr; target</button>
+        <button class="dir-btn" data-dir="shards-from-chests">Chests owned &rarr; shards</button>
+      </div>
+
+      <div class="calc-grid">
+        <section class="panel field-panel">
+          <div id="shard-fields-chests" class="dir-fields">
+            <div class="field">
+              <label for="shard-current">Shards you already have</label>
+              <input type="number" id="shard-current" min="0" value="0" />
+            </div>
+            <div class="field">
+              <label for="shard-target">Target shard count</label>
+              <input type="number" id="shard-target" min="0" value="400" />
+              <p class="field-hint">Dispenser: 400 for a 000 ID / EGO. Uptie 4: 50 for a 3★.</p>
+            </div>
+          </div>
+
+          <div id="shard-fields-reverse" class="dir-fields" style="display:none;">
+            <div class="field">
+              <label for="shard-current-r">Shards you already have</label>
+              <input type="number" id="shard-current-r" min="0" value="0" />
+            </div>
+            <div class="field">
+              <label for="shard-chests-owned">Crates you plan to open</label>
+              <input type="number" id="shard-chests-owned" min="0" value="200" />
+              <p class="field-hint">How many nominable crates do you want to open in one go?</p>
+            </div>
+          </div>
+
+          <button class="advanced-toggle" id="toggle-shard-advanced">Adjust crate yield range &#9662;</button>
+          <div id="shard-advanced-fields" style="display:none;">
+            <div class="advanced-row">
+              <div class="field">
+                <label for="shard-min-yield">Min per crate</label>
+                <input type="number" id="shard-min-yield" min="0" value="1" />
+              </div>
+              <div class="field">
+                <label for="shard-max-yield">Max per crate</label>
+                <input type="number" id="shard-max-yield" min="0" value="3" />
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <section class="panel result-panel">
+          <p class="result-panel-title">Estimate</p>
+
+          <div id="shard-result-chests" class="dir-results">
+            <div class="stamp">
+              <p class="stamp-label">Open about</p>
+              <p class="stamp-value" id="shard-result-expected">0</p>
+              <p class="stamp-unit">crates (expected, at avg yield)</p>
+            </div>
+            <div class="range-row">
+              <div class="range-card best">
+                <p class="k">Best case</p>
+                <p class="v" id="shard-result-best">0</p>
+              </div>
+              <div class="range-card worst">
+                <p class="k">Worst case</p>
+                <p class="v" id="shard-result-worst">0</p>
+              </div>
+            </div>
+            <div class="confidence-row">
+              <div class="range-card safe">
+                <p class="k">95% safe (probabilistic)</p>
+                <p class="v" id="shard-result-safe">0</p>
+              </div>
+            </div>
+            <p class="ledger-line">
+              Shards still needed: <b id="shard-result-needed">0</b><br/>
+              Recommended (+15% buffer): <b id="shard-result-buffer">0</b> crates
+            </p>
+          </div>
+
+          <div id="shard-result-reverse" class="dir-results" style="display:none;">
+            <div class="stamp">
+              <p class="stamp-label">You'll get roughly</p>
+              <p class="stamp-value" id="shard-rev-expected">0</p>
+              <p class="stamp-unit">shards (at avg yield)</p>
+            </div>
+            <div class="range-row">
+              <div class="range-card best">
+                <p class="k">Best case (all max)</p>
+                <p class="v" id="shard-rev-best">0</p>
+              </div>
+              <div class="range-card worst">
+                <p class="k">Worst case (all min)</p>
+                <p class="v" id="shard-rev-worst">0</p>
+              </div>
+            </div>
+            <div class="confidence-row">
+              <div class="range-card safe">
+                <p class="k">90% of the time you'll get at least</p>
+                <p class="v" id="shard-rev-safe">0</p>
+              </div>
+            </div>
+            <p class="ledger-line">
+              Starting shards: <b id="shard-rev-start">0</b> + shards = <b id="shard-rev-total">0</b><br/>
+              Target (400 for 000/EGO): <b id="shard-rev-target-status">not met</b>
+            </p>
+          </div>
+
+          <div class="ledger-line" style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;">
+            <span style="color:var(--text-muted);font-size:12px;">
+              1 ID/EGO (400 shards) = ~<b>200 crates</b> &middot; ~<b>2 weeks</b> normal MD farming
+              <span id="shard-weekly-runs"></span>
+            </span>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 2: MD RUNS PLANNER ==================== -->
+    <div class="page" data-page="md">
+      <p class="page-eyebrow">Mirror Dungeon</p>
+      <h1 class="page-title">Mirror Dungeon Planner</h1>
+      <p class="page-desc">
+        MD runs give BP XP which becomes crate levels. See how many runs, modules,
+        and days you'll need — and whether it's feasible starting from 0 saved.
+      </p>
+
+      <div class="calc-grid">
+        <section class="panel field-panel">
+          <div class="field">
+            <label for="md-shards-needed">Shards needed</label>
+            <input type="number" id="md-shards-needed" min="0" value="400" />
+            <p class="field-hint">How many more shards you need total.</p>
+          </div>
+
+          <div class="field">
+            <label for="md-weekly-bonus">Weekly bonuses remaining</label>
+            <select id="md-weekly-bonus">
+              <option value="3">3 (full week, just reset)</option>
+              <option value="2">2</option>
+              <option value="1">1</option>
+              <option value="0">0 (all used this week)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="md-difficulty">Difficulty</label>
+            <select id="md-difficulty">
+              <option value="normal">Normal</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="md-enk-refills">Daily Enkephalin refills with Lunacy</label>
+            <select id="md-enk-refills">
+              <option value="0">0 (free only)</option>
+              <option value="1" selected>1 (26 Lunacy)</option>
+              <option value="2">2 (26 + 52 Lunacy)</option>
+              <option value="3">3 (26 + 52 + 78)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Clear type</label>
+            <div class="toggle-group" id="md-clear-type">
+              <label class="toggle-btn active" data-clear="full">
+                <input type="radio" name="md-clear" value="full" hidden checked /> Full
+              </label>
+              <label class="toggle-btn" data-clear="f4">
+                <input type="radio" name="md-clear" value="f4" hidden /> F4
+              </label>
+              <label class="toggle-btn" data-clear="f3">
+                <input type="radio" name="md-clear" value="f3" hidden /> F3
+              </label>
+            </div>
+          </div>
+
+          <div class="field" id="md-farm-days-field">
+            <label for="md-farm-days">Farm over this many days (0 = just show total)</label>
+            <input type="number" id="md-farm-days" min="0" value="0" />
+          </div>
+        </section>
+
+        <section class="panel result-panel">
+          <p class="result-panel-title">MD Farming Estimate</p>
+
+          <div class="stamp">
+            <p class="stamp-label">Total MD runs needed</p>
+            <p class="stamp-value" id="md-result-runs">0</p>
+            <p class="stamp-unit">runs (expected, at avg shard yield)</p>
+          </div>
+
+          <div class="range-row">
+            <div class="range-card best">
+              <p class="k">Best case (lucky crates)</p>
+              <p class="v" id="md-result-best">0</p>
+            </div>
+            <div class="range-card worst">
+              <p class="k">Worst case (unlucky crates)</p>
+              <p class="v" id="md-result-worst">0</p>
+            </div>
+          </div>
+
+          <div class="feasibility-badge" id="md-feasibility">
+            <span id="md-feasibility-text">Checking feasibility...</span>
+          </div>
+
+          <div class="ledger-line" id="md-ledger">
+            Enkephalin modules needed: <b id="md-result-modules">0</b><br/>
+            Weeks to complete: <b id="md-result-weeks">0</b> (using weekly bonuses)<br/>
+            Days to save enough enk (from 0): <b id="md-result-enk-days">0</b>
+          </div>
+
+          <div id="md-breakdown" class="breakdown" style="display:none;">
+            <p class="k">Per-week breakdown</p>
+            <p class="v" id="md-breakdown-text">...</p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 3: THREAD / UPTIE PLANNER ==================== -->
+    <div class="page" data-page="thread">
+      <p class="page-eyebrow">Thread &amp; Shards</p>
+      <h1 class="page-title">Uptie &amp; Thread Planner</h1>
+      <p class="page-desc">
+        Plan the cost to Uptie an Identity or Threadspin an EGO. Choose manual farming vs skip (auto)
+        for thread Luxcavations, and see how many days of dailies you'll need.
+      </p>
+
+      <div class="calc-grid">
+        <section class="panel field-panel">
+          <div class="tabs-row">
+            <button class="tab-btn active" data-tab="identity">Identity Uptie</button>
+            <button class="tab-btn" data-tab="ego">EGO Threadspin</button>
+          </div>
+
+          <div class="tab-content active" data-tab="identity">
+            <div class="field">
+              <label for="id-rarity">Identity rarity</label>
+              <select id="id-rarity">
+                <option value="1★">1★</option>
+                <option value="2★">2★</option>
+                <option value="3★" selected>3★ (000)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="id-uptie-from">From Uptie</label>
+              <select id="id-uptie-from">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="id-uptie-to">To Uptie</label>
+              <select id="id-uptie-to">
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4" selected>4</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="tab-content" data-tab="ego">
+            <div class="field">
+              <label for="ego-risk">EGO risk level</label>
+              <select id="ego-risk">
+                <option value="ZAYIN">ZAYIN</option>
+                <option value="TETH">TETH</option>
+                <option value="HE" selected>HE</option>
+                <option value="WAW">WAW</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ego-spin-from">From Threadspin</label>
+              <select id="ego-spin-from">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ego-spin-to">To Threadspin</label>
+              <select id="ego-spin-to">
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4" selected>4</option>
+                <option value="5">5</option>
+              </select>
+            </div>
+          </div>
+
+          <hr class="field-divider" />
+
+          <div class="field">
+            <label for="thread-farm-mode">Thread farming mode</label>
+            <select id="thread-farm-mode">
+              <option value="manual" selected>Manual (clear) — best enk efficiency</option>
+              <option value="skip">Skip (auto) — best thread/day, 2x enk cost</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="thread-enk-refills">Daily Enkephalin refills (Lunacy)</label>
+            <select id="thread-enk-refills">
+              <option value="0">0 (free only)</option>
+              <option value="1" selected>1 (26 Lunacy)</option>
+              <option value="2">2 (26 + 52 Lunacy)</option>
+              <option value="3">3 (26 + 52 + 78)</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="panel result-panel">
+          <p class="result-panel-title">Resource Requirements</p>
+
+          <div class="stamp">
+            <p class="stamp-label">Total cost</p>
+            <p class="stamp-value" id="thread-result-total">0</p>
+            <p class="stamp-unit" id="thread-result-unit">Thread</p>
+          </div>
+
+          <div class="ledger-line" id="thread-ledger">
+            Thread needed: <b id="thread-cost-thread">0</b><br/>
+            Egoshards needed: <b id="thread-cost-shards">0</b><br/>
+            Spinchains needed: <b id="thread-cost-spinchains">0</b><br/>
+            Equivalent crates (at avg 2 shards): <b id="thread-cost-crates">0</b>
+          </div>
+
+          <div class="ledger-line">
+            <p class="k" style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-muted);margin:0 0 8px;">Farming plan (Level 60 Luxcavation + MD with current BP)</p>
+            <span id="thread-farming-text">Farming...</span>
+          </div>
+        </section>
+      </div>
+  </main>
+</div>
+
+<div id="settings-overlay">
+  <div id="settings-drawer">
+    <h2>Theme &amp; Settings</h2>
+
+    <div class="settings-row">
+      <label>Background wallpaper</label>
+      <button class="btn" id="pick-bg">Choose image&hellip;</button>
+      <button class="btn" id="clear-bg">Reset to default</button>
+      <p class="bg-path" id="bg-path-display">No custom background set.</p>
+    </div>
+
+    <div class="settings-row">
+      <label>Background darkness</label>
+      <input type="range" id="overlay-opacity" min="0.3" max="0.92" step="0.02" />
+    </div>
+
+    <div class="settings-row">
+      <label>Accent color</label>
+      <div class="accent-swatches">
+        <div class="swatch" data-accent="crimson"></div>
+        <div class="swatch" data-accent="gold"></div>
+      </div>
+    </div>
+
+    <div id="settings-actions">
+      <button class="btn" id="close-settings">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="renderer.js"></script>
+</body>
+</html>
