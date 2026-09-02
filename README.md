@@ -1,4 +1,7 @@
-# Limbus Shard Calculator
+System.Object[]
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Me-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/chaoscodify)
+
 
 Desktop calculator (Electron) for Limbus Company. First tool in what's meant to
 become a small toolkit — the sidebar already has placeholder slots for more.
